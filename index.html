@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>RGB Color Mixer — Mini Project</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-family: "Segoe UI", Roboto, Arial, sans-serif;
+        background: #14161a;
+        color: #eee;
+      }
+
+      .project-demo {
+        width: 100%;
+        max-width: 380px;
+        padding: 2rem;
+      }
+
+      .color-demo {
+        background: #1e2127;
+        border: 1px solid #2c313a;
+        border-radius: 16px;
+        padding: 1.75rem 1.5rem 2rem;
+        text-align: center;
+        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.35);
+      }
+
+      .color-demo h2 {
+        margin: 0 0 1.25rem;
+        font-size: 1rem;
+        font-weight: 600;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: #8a8f98;
+      }
+      .color-preview {
+        width: 100%;
+        height: 140px;
+        border-radius: 12px;
+        background: #000000;
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        box-shadow: inset 0 0 30px rgba(0, 0, 0, 0.25);
+        transition: background 0.1s ease;
+      }
+
+      /* ---------- Hex code readout ---------- */
+      .color-hex {
+        margin-top: 1rem;
+        font-family: "Consolas", "Courier New", monospace;
+        font-size: 1.4rem;
+        font-weight: 700;
+        letter-spacing: 0.05em;
+        color: #fff;
+      }
+
+      .copy-hex-btn {
+        margin-top: 0.75rem;
+        padding: 0.5rem 1.25rem;
+        font-size: 0.85rem;
+        font-weight: 600;
+        color: #14161a;
+        background: #ffffff;
+        border: none;
+        border-radius: 999px;
+        cursor: pointer;
+        transition:
+          transform 0.12s ease,
+          background 0.2s ease;
+      }
+      .copy-hex-btn:hover {
+        background: #d9d9d9;
+      }
+      .copy-hex-btn:active {
+        transform: scale(0.96);
+      }
+      .copy-hex-btn.copied {
+        background: #4caf50;
+        color: #fff;
+      }
+
+      .color-sliders {
+        text-align: left;
+      }
+
+      .color-sliders label {
+        display: flex;
+        justify-content: space-between;
+        font-size: 0.85rem;
+        font-weight: 600;
+        margin-top: 1rem;
+        color: #c7cbd1;
+      }
+
+      .color-sliders label span {
+        font-family: "Consolas", "Courier New", monospace;
+        color: #fff;
+      }
+
+      input[type="range"] {
+        -webkit-appearance: none;
+        width: 100%;
+        height: 6px;
+        border-radius: 999px;
+        margin-top: 0.4rem;
+        outline: none;
+        background: #2c313a;
+      }
+
+      input[type="range"]::-webkit-slider-thumb {
+        -webkit-appearance: none;
+        width: 18px;
+        height: 18px;
+        border-radius: 50%;
+        background: #fff;
+        border: 3px solid #1e2127;
+        box-shadow: 0 0 0 2px currentColor;
+        cursor: pointer;
+      }
+      input[type="range"]::-moz-range-thumb {
+        width: 18px;
+        height: 18px;
+        border-radius: 50%;
+        background: #fff;
+        border: 3px solid #1e2127;
+        box-shadow: 0 0 0 2px currentColor;
+        cursor: pointer;
+      }
+
+      #rS {
+        color: #ff5c5c;
+      }
+      #gS {
+        color: #4ade80;
+      }
+      #bS {
+        color: #5c9dff;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="project-demo" id="proj-color">
+      <div class="color-demo">
+        <h2>RGB Color Mixer</h2>
+
+        <div class="color-preview" id="colorPrev"></div>
+        <div class="color-hex" id="colorHex">#000000</div>
+        <button class="copy-hex-btn" id="copyBtn" onclick="copyHex()">
+          Copy HEX
+        </button>
+
+        <div
+          class="color-sliders"
+          style="max-width: 290px; margin: 1rem auto 0"
+        >
+          <label>Red <span id="rV">0</span></label>
+          <input
+            type="range"
+            min="0"
+            max="255"
+            value="0"
+            id="rS"
+            oninput="updateColor()"
+          />
+
+          <label>Green <span id="gV">0</span></label>
+          <input
+            type="range"
+            min="0"
+            max="255"
+            value="0"
+            id="gS"
+            oninput="updateColor()"
+          />
+
+          <label>Blue <span id="bV">0</span></label>
+          <input
+            type="range"
+            min="0"
+            max="255"
+            value="0"
+            id="bS"
+            oninput="updateColor()"
+          />
+        </div>
+      </div>
+    </div>
+
+    <script>
+      /*1. Grab the 3 sliders (Red, Green, Blue) and the
+        elements that show the result (preview box + hex text).
+     2. Every time a slider moves, read its 3 values,
+        turn them into a hex color string like "#ff5c5c",
+        and apply that color to the preview box + text.
+     3. A "Copy HEX" button copies the current hex code
+        to the clipboard using the Clipboard API. */
+
+      const rSlider = document.getElementById("rS");
+      const gSlider = document.getElementById("gS");
+      const bSlider = document.getElementById("bS");
+
+      const rLabel = document.getElementById("rV");
+      const gLabel = document.getElementById("gV");
+      const bLabel = document.getElementById("bV");
+
+      const preview = document.getElementById("colorPrev");
+      const hexText = document.getElementById("colorHex");
+      const copyBtn = document.getElementById("copyBtn");
+
+      function toHex(value) {
+        const hex = Number(value).toString(16);
+        return hex.length === 1 ? "0" + hex : hex;
+      }
+
+      function updateColor() {
+        const r = rSlider.value;
+        const g = gSlider.value;
+        const b = bSlider.value;
+
+        rLabel.textContent = r;
+        gLabel.textContent = g;
+        bLabel.textContent = b;
+
+        const hex = "#" + toHex(r) + toHex(g) + toHex(b);
+
+        preview.style.background = hex;
+        hexText.textContent = hex.toUpperCase();
+
+        copyBtn.textContent = "Copy HEX";
+        copyBtn.classList.remove("copied");
+      }
+
+      function copyHex() {
+        const hex = hexText.textContent;
+
+        navigator.clipboard
+          .writeText(hex)
+          .then(() => {
+            copyBtn.textContent = "Copied!";
+            copyBtn.classList.add("copied");
+
+            setTimeout(() => {
+              copyBtn.textContent = "Copy HEX";
+              copyBtn.classList.remove("copied");
+            }, 1200);
+          })
+          .catch(() => {
+            alert("Could not copy automatically. Hex code: " + hex);
+          });
+      }
+
+      updateColor();
+    </script>
+  </body>
+</html>
