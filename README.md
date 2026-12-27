@@ -1,2 +1,2 @@
 # RGB-Colour-Mixer
-The RGB Color Mixer is a lightweight, developer-focused web utility built to solve a common challenge during front-end design, it also provide copy the colour hexadecimal codes directly into their CSS stylesheets
+The RGB Colour Mixer is an interactive mini project that allows users to create different colours by adjusting Red, Green, and Blue sliders. Each slider ranges from 0 to 255, and the resulting colour is displayed in real time along with its HEX code. The project also includes a Copy HEX button for convenient colour reuse. It helps beginners understand RGB colour combinations and practise web development concepts using HTML, CSS, and JavaScript.
